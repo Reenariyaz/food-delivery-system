@@ -44,10 +44,5 @@ COUPONS = {
     "FLAT50": {"type": "FLAT", "value": 50, "min_subtotal": 500, "max_discount": None},
 }
 
-
 cuisines = {r.cuisine for r in restaurants.values()}
 
-PACKAGING_FEE = 20
-DELIVERY_FEE = 40
-FREE_DELIVERY_THRESHOLD = 500
-TAX_RATE = 0.05
