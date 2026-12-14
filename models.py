@@ -3,26 +3,26 @@ from abc import ABC, abstractmethod
 
 class Customer:
     def __init__(self, customer_id, name, mobile, address):
-        self.customer_id = customer_id
-        self.name = name
-        self.mobile = mobile
-        self.address = address
+        # Validate first, then assign
         self.validate_name(name)
         self.validate_mobile(mobile)
         self.validate_address(address)
-
+        self.customer_id = customer_id
+        self.name = name.strip()
+        self.mobile = mobile
+        self.address = address.strip()
 
     @staticmethod
     def validate_mobile(mobile):
-        if len(mobile) != 10 or not mobile.isdigit() or mobile.isascii():
-            raise ValueError("Mobile number must be a 10-digit number.")
-        else:
-            return True
+        if not isinstance(mobile, str):
+            raise ValueError("Mobile must be a string of 10 digits")
+        if not (mobile.isascii() and mobile.isdigit() and len(mobile) == 10):
+            raise ValueError("Mobile number must be exactly 10 digits")
 
     @staticmethod
     def validate_name(name):
-        if len(name.strip())<3:
-            raise ValueError("Name must have atleast 3 characters")
+        if len(name.strip()) < 3:
+            raise ValueError("Name must have at least 3 characters")
 
     @staticmethod
     def validate_address(address):
@@ -32,8 +32,6 @@ class Customer:
     def to_dict(self):
         return {"customer_id": self.customer_id, "name": self.name,
                 "mobile": self.mobile, "address": self.address}
-
-
 
 class Restaurant:
     def __init__(self, restaurant_id, name, cuisine, is_open):
