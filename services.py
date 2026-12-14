@@ -216,5 +216,31 @@ def cancel_order(order_id):
     order.payment_status = "REFUNDED" if order.payment_method == "UPI" else "CANCELLED"
 
     warning = write_log(order, "ORDER_CANCELLED")
-    return _order_response(order, warning)         # the cart is NOT recreated
+    return _order_response(order, warning)
 
+def read_log():
+    """Return all log lines. If the file doesn't exist yet, the log is simply empty."""
+    try:
+        with open(LOG_FILE, "r") as f:
+            return [line.rstrip("\n") for line in f]
+    except FileNotFoundError:
+        return []
+
+def get_order_log(order_id):
+    marker = f"order_id={order_id} "
+    return [line for line in read_log() if marker in line]
+
+def get_summary():
+    all_orders = list(orders.values())
+    delivered = [o for o in all_orders if o.status == "DELIVERED"]
+    cancelled = [o for o in all_orders if o.status == "CANCELLED"]
+    pending = [o for o in all_orders if o.status not in ("DELIVERED", "CANCELLED")]
+    revenue = round(sum(o.bill["final_amount"] for o in delivered), 2)
+
+    return {
+        "total_orders": len(all_orders),
+        "delivered_orders": len(delivered),
+        "cancelled_orders": len(cancelled),
+        "pending_orders": len(pending),
+        "total_revenue": revenue,
+    }
