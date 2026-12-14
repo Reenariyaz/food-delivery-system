@@ -1,4 +1,5 @@
 from exceptions import BusinessRuleError, ConflictError
+from abc import ABC, abstractmethod
 
 class Customer:
     def __init__(self, customer_id, name, mobile, address):
@@ -13,7 +14,7 @@ class Customer:
 
     @staticmethod
     def validate_mobile(mobile):
-        if len(mobile) != 10 or not mobile.isdigit():
+        if len(mobile) != 10 or not mobile.isdigit() or mobile.isascii():
             raise ValueError("Mobile number must be a 10-digit number.")
         else:
             return True
@@ -108,7 +109,8 @@ class Cart:
     def remove_item(self, item_id):
         if item_id not in self.__items:
             raise BusinessRuleError("The item is not in the cart")
-        else:
+        del self.__items[item_id]
+        if not self.__items:
             self.clear()
 
     def get_items(self):
@@ -124,7 +126,7 @@ class Cart:
                 "coupon": self.coupon}
 
 class Order:
-    _next_id = 1
+    _next_id = 1   #private variable
     @classmethod
     def generate_id(cls):
         order_id = cls._next_id
@@ -151,4 +153,23 @@ class Order:
             "payment_status": self.payment_status,
             "status": self.status,
         }
+class Payment(ABC):
+    @abstractmethod
+    def process_payment(self, amount):
+        """Return the initial payment status for this payment method."""
+        pass
 
+class CODPayment(Payment):
+    def process_payment(self, amount):
+        return "PENDING"
+
+
+class UPIPayment(Payment):
+    def process_payment(self, amount):
+        return "PAID"
+
+def get_payment_processor(method):
+    processors = {"COD": CODPayment, "UPI": UPIPayment}
+    if not isinstance(method, str) or method not in processors:
+        return None
+    return processors[method]()
